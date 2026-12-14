@@ -2,7 +2,7 @@
   "expo": {
     "name": "Mashawi Grill",
     "slug": "eat-mashawi",
-    "version": "1.0.0",
+    "version": "1.1.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "scheme": "eatmashawi",
@@ -12,11 +12,15 @@
       "bundleIdentifier": "com.atlaslakes.eatmashawi",
       "infoPlist": {
         "ITSAppUsesNonExemptEncryption": false,
-        "CFBundleName": "Mashawi Grill"
+        "CFBundleName": "Mashawi Grill",
+        "NSCameraUsageDescription": "Allow camera access to take and upload photos."
       }
     },
     "android": {
       "package": "com.atlaslakes.eatmashawi",
+      "permissions": [
+        "android.permission.CAMERA"
+      ],
       "versionCode": 1,
       "adaptiveIcon": {
         "backgroundColor": "#FFFFFF",

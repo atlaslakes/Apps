@@ -2,7 +2,7 @@
   "expo": {
     "name": "Pangea Market",
     "slug": "pangea-market",
-    "version": "1.0.0",
+    "version": "1.2.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "scheme": "pangeamarket",
@@ -10,15 +10,19 @@
     "ios": {
       "icon": "./assets/images/icon.png",
       "bundleIdentifier": "com.atlaslakes.pangeamarket",
-      "buildNumber": "13",
+      "buildNumber": "14",
       "infoPlist": {
         "ITSAppUsesNonExemptEncryption": false,
-        "CFBundleName": "Pangea Market"
+        "CFBundleName": "Pangea Market",
+        "NSCameraUsageDescription": "Allow camera access to take and upload photos."
       }
     },
     "android": {
       "package": "com.atlaslakes.pangeamarket",
-      "versionCode": 5,
+      "permissions": [
+        "android.permission.CAMERA"
+      ],
+      "versionCode": 7,
       "adaptiveIcon": {
         "backgroundColor": "#FFFFFF",
         "foregroundImage": "./assets/images/android-icon-foreground.png",

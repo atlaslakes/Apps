@@ -14,7 +14,10 @@ const VARIANTS = {
     portalUrl: 'https://karavanimports.com/staff',
     // Brown (terracotta) logo is the staff brand.
     icon: './assets/images/karavan-icon.png',
-    adaptiveIcon: './assets/images/karavan-icon.png',
+    // Transparent cream logo: sits on the brown splash with no box edge.
+    splashImage: './assets/images/karavan-staff-splash.png',
+    adaptiveIcon: './assets/images/karavan-staff-adaptive.png',
+    adaptiveBackground: '#A43C21',
     splashBackground: '#A43C21',
   },
   buyer: {
@@ -26,7 +29,9 @@ const VARIANTS = {
     signedInPath: '/dashboard',
     // White logo is the customer-facing brand.
     icon: './assets/images/karavan-portal-logo.png',
+    splashImage: './assets/images/karavan-portal-logo.png',
     adaptiveIcon: './assets/images/karavan-portal-adaptive.png',
+    adaptiveBackground: '#FFFFFF',
     splashBackground: '#FFFFFF',
   },
 };
@@ -38,7 +43,7 @@ const v = VARIANTS[VARIANT];
 const withVariantSplash = (plugins = []) =>
   plugins.map((plugin) =>
     Array.isArray(plugin) && plugin[0] === 'expo-splash-screen'
-      ? [plugin[0], { ...plugin[1], backgroundColor: v.splashBackground, image: v.icon }]
+      ? [plugin[0], { ...plugin[1], backgroundColor: v.splashBackground, image: v.splashImage }]
       : plugin
   );
 
@@ -68,7 +73,7 @@ export default ({ config }) => ({
     package: v.androidPackage,
     adaptiveIcon: {
       ...config.android?.adaptiveIcon,
-      backgroundColor: '#FFFFFF',
+      backgroundColor: v.adaptiveBackground,
       foregroundImage: v.adaptiveIcon,
     },
   },

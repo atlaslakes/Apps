@@ -12,11 +12,16 @@ import {
   View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import WebView from 'react-native-webview';
+import RNWebView from 'react-native-webview';
 
 import { ThemedView } from '@/components/themed-view';
 import { Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
+
+// react-native-webview 14 types its extra-props parameter as `P = undefined`,
+// which collapses every prop to `never` under TypeScript 6 — pin it.
+const WebView = RNWebView<object>;
+type WebViewHandle = RNWebView<object>;
 
 const PORTAL_URL =
   (Constants.expoConfig?.extra?.portalUrl as string | undefined) ??
@@ -86,8 +91,61 @@ const LAUNCH_REDIRECT_JS = SIGNED_IN_PATH
 true;`
   : 'true;';
 
+// Make the site feel like an app: no pinch/double-tap zoom and no rubber-band /
+// stretch overscroll anywhere — including the site's own inner scroll panels.
+// Injected both before and after the page loads; it re-locks the viewport if the
+// site rewrites it later. Only affects pages inside this app, not a real browser.
+const LOCK_ZOOM_AND_OVERSCROLL = `
+(function() {
+  var VIEWPORT = 'width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover';
+  function lock() {
+    try {
+      var root = document.head || document.documentElement;
+      if (!root) return;
+      var metas = document.querySelectorAll('meta[name=viewport]');
+      if (!metas.length) {
+        var m = document.createElement('meta');
+        m.name = 'viewport';
+        root.appendChild(m);
+        metas = [m];
+      }
+      for (var i = 0; i < metas.length; i++) {
+        if (metas[i].getAttribute('content') !== VIEWPORT) metas[i].setAttribute('content', VIEWPORT);
+      }
+      if (!document.getElementById('__appLock')) {
+        var s = document.createElement('style');
+        s.id = '__appLock';
+        s.textContent = '*,*::before,*::after{overscroll-behavior:none !important;touch-action:pan-x pan-y !important;}';
+        root.appendChild(s);
+      }
+    } catch (e) {}
+  }
+  lock();
+  if (window.__appLockInstalled) return;
+  window.__appLockInstalled = true;
+  // iOS pinch: WebKit gesture events, plus any two-finger move.
+  ['gesturestart', 'gesturechange', 'gestureend'].forEach(function(type) {
+    document.addEventListener(type, function(e) { e.preventDefault(); }, { passive: false });
+  });
+  document.addEventListener('touchmove', function(e) {
+    if (e.touches && e.touches.length > 1) e.preventDefault();
+  }, { passive: false });
+  document.addEventListener('DOMContentLoaded', lock);
+  // Re-lock (at most once per frame) if the site swaps or edits the viewport tag.
+  var queued = false;
+  try {
+    new MutationObserver(function() {
+      if (queued) return;
+      queued = true;
+      requestAnimationFrame(function() { queued = false; lock(); });
+    }).observe(document.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ['content'] });
+  } catch (e) {}
+})();
+true;
+`;
+
 export default function HomeScreen() {
-  const webViewRef = useRef<WebView>(null);
+  const webViewRef = useRef<WebViewHandle>(null);
   const [loading, setLoading] = useState(true);
   const [canGoBack, setCanGoBack] = useState(false);
   const [currentUrl, setCurrentUrl] = useState(PORTAL_URL);
@@ -145,7 +203,6 @@ export default function HomeScreen() {
       return false;
     });
     return () => subscription.remove();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   return (
@@ -162,14 +219,25 @@ export default function HomeScreen() {
           setCurrentUrl(navState.url);
         }}
         allowsBackForwardNavigationGestures
+        // No zoom, no overscroll stretch/bounce (Android 12+ stretch, iOS bounce).
+        setBuiltInZoomControls={false}
+        setDisplayZoomControls={false}
+        overScrollMode="never"
+        // Fixed layout: ignore the phone's font-size setting so screens never reflow (Android).
+        textZoom={100}
+        bounces={false}
+        // Camera for the site (photo upload / getUserMedia). The OS permission
+        // prompt still appears once; the page itself is then allowed.
+        mediaCapturePermissionGrantType="grant"
+        allowsInlineMediaPlayback
         // Keep the user signed in across app restarts: Base44 keeps its session
         // token in localStorage, plus cookies for the auth hosts.
         domStorageEnabled
         sharedCookiesEnabled
         thirdPartyCookiesEnabled
-        injectedJavaScriptBeforeContentLoaded={LAUNCH_REDIRECT_JS}
+        injectedJavaScriptBeforeContentLoaded={`${LOCK_ZOOM_AND_OVERSCROLL}\n${LAUNCH_REDIRECT_JS}`}
         // Fallback in case the before-load script ran too early to see storage.
-        injectedJavaScript={LAUNCH_REDIRECT_JS}
+        injectedJavaScript={`${LOCK_ZOOM_AND_OVERSCROLL}\n${LAUNCH_REDIRECT_JS}`}
         onOpenWindow={(event) => {
           // target="_blank" / window.open: keep the portal and auth pages in the
           // WebView (so the session is shared), send everything else out.

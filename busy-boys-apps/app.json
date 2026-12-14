@@ -2,8 +2,8 @@
   "expo": {
     "name": "Busy Boys",
     "slug": "busy-boys",
-    "version": "1.1.0",
-    "orientation": "default",
+    "version": "1.2.0",
+    "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "scheme": "busyboys",
     "userInterfaceStyle": "automatic",
@@ -11,11 +11,15 @@
       "icon": "./assets/images/icon.png",
       "bundleIdentifier": "com.atlaslakes.busyboys",
       "infoPlist": {
-        "ITSAppUsesNonExemptEncryption": false
+        "ITSAppUsesNonExemptEncryption": false,
+        "NSCameraUsageDescription": "Allow camera access to take and upload photos."
       }
     },
     "android": {
       "package": "com.atlaslakes.busyboys",
+      "permissions": [
+        "android.permission.CAMERA"
+      ],
       "versionCode": 1,
       "adaptiveIcon": {
         "backgroundColor": "#E8DB4A",

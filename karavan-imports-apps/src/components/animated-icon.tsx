@@ -1,7 +1,7 @@
 import Constants from 'expo-constants';
 import { Image } from 'expo-image';
 import * as SplashScreen from 'expo-splash-screen';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import Animated, { Easing, Keyframe } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
@@ -13,9 +13,10 @@ const IS_PORTAL = Constants.expoConfig?.extra?.variant === 'buyer';
 const BRAND_COLOR =
   (Constants.expoConfig?.extra?.splashBackground as string | undefined) ??
   (IS_PORTAL ? '#FFFFFF' : '#A43C21');
+// Same image as the native splash for each variant (see splashImage in app.config.js).
 const LOGO = IS_PORTAL
   ? require('@/assets/images/karavan-portal-logo.png')
-  : require('@/assets/images/karavan-icon.png');
+  : require('@/assets/images/karavan-staff-splash.png');
 const LOGO_SIZE = 220;
 const DURATION = 1300;
 
@@ -64,10 +65,19 @@ const backdropKeyframe = new Keyframe({
 export function AnimatedSplashOverlay() {
   const [animate, setAnimate] = useState(false);
   const [visible, setVisible] = useState(true);
+  const started = useRef(false);
+
+  // Fallback: always remove the overlay, even if the animation callback never
+  // fires (e.g. the app was backgrounded mid-animation), so it can't block the portal.
+  useEffect(() => {
+    if (!animate) return;
+    const timer = setTimeout(() => setVisible(false), DURATION + 400);
+    return () => clearTimeout(timer);
+  }, [animate]);
 
   if (!visible) return null;
 
-  const image = <Image style={styles.image} source={LOGO} />;
+  const image = <Image style={styles.image} source={LOGO} contentFit="contain" />;
 
   if (!animate) {
     // Identical to the native splash; once laid out, hide the native one and
@@ -75,6 +85,9 @@ export function AnimatedSplashOverlay() {
     return (
       <View
         onLayout={() => {
+          // onLayout can fire more than once; start the hand-off only once.
+          if (started.current) return;
+          started.current = true;
           SplashScreen.hideAsync().finally(() => {
             setAnimate(true);
           });

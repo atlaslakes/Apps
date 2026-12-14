@@ -2,7 +2,7 @@
   "expo": {
     "name": "Karavan Portal",
     "slug": "atlas-lakes-apps",
-    "version": "1.1.0",
+    "version": "1.2.0",
     "orientation": "portrait",
     "icon": "./assets/images/karavan-icon.png",
     "scheme": "myapp",
@@ -11,15 +11,22 @@
       "icon": "./assets/images/karavan-icon.png",
       "bundleIdentifier": "com.atlaslakes.myapp",
       "infoPlist": {
-        "ITSAppUsesNonExemptEncryption": false
+        "ITSAppUsesNonExemptEncryption": false,
+        "NSCameraUsageDescription": "Karavan uses the camera so you can take photos and upload them to your account.",
+        "NSMicrophoneUsageDescription": "Karavan uses the microphone when you record a video to upload.",
+        "NSPhotoLibraryUsageDescription": "Karavan uses your photo library so you can choose photos to upload.",
+        "NSPhotoLibraryAddUsageDescription": "Karavan saves photos you download to your photo library."
       }
     },
     "android": {
       "package": "com.atlaslakes.myapp",
+      "permissions": [
+        "android.permission.CAMERA"
+      ],
       "versionCode": 4,
       "adaptiveIcon": {
-        "backgroundColor": "#FFFFFF",
-        "foregroundImage": "./assets/images/karavan-icon.png"
+        "backgroundColor": "#A43C21",
+        "foregroundImage": "./assets/images/karavan-staff-adaptive.png"
       },
       "predictiveBackGestureEnabled": false
     },
@@ -33,7 +40,7 @@
         "expo-splash-screen",
         {
           "backgroundColor": "#A43C21",
-          "image": "./assets/images/karavan-icon.png",
+          "image": "./assets/images/karavan-staff-splash.png",
           "imageWidth": 220
         }
       ],
